@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DDaT Skills Tracker — Grade 4 Senior Developer</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #252836;
+      --border: #2e3245;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-light: #818cf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --purple: #a855f7;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    header h1 { font-size: 1.2rem; font-weight: 700; }
+    header .badge {
+      background: var(--accent);
+      color: white;
+      padding: .2rem .6rem;
+      border-radius: 9999px;
+      font-size: .75rem;
+      font-weight: 600;
+    }
+    header .sub { color: var(--muted); font-size: .85rem; margin-left: auto; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      padding: 1.5rem 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: .75rem;
+      padding: 1.25rem;
+    }
+
+    .panel h2 {
+      font-size: .9rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 1rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 260px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: .5rem;
+      color: var(--text);
+      font-family: 'Menlo', 'Consolas', monospace;
+      font-size: .82rem;
+      padding: .85rem;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    textarea:focus { outline: none; border-color: var(--accent); }
+    textarea::placeholder { color: var(--muted); }
+
+    .controls {
+      display: flex;
+      gap: .75rem;
+      margin-top: .85rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: .5rem 1.1rem;
+      border-radius: .45rem;
+      border: none;
+      cursor: pointer;
+      font-size: .85rem;
+      font-weight: 600;
+      transition: opacity .15s;
+    }
+    button:hover { opacity: .85; }
+
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--text); }
+
+    .format-hint {
+      font-size: .76rem;
+      color: var(--muted);
+      margin-top: .5rem;
+    }
+
+    /* Ticket list */
+    .ticket-list { margin-top: 1rem; display: flex; flex-direction: column; gap: .45rem; max-height: 200px; overflow-y: auto; }
+    .ticket-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: .4rem;
+      padding: .5rem .75rem;
+      font-size: .8rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .ticket-item .ti-id {
+      color: var(--accent-light);
+      font-weight: 600;
+      white-space: nowrap;
+      font-family: monospace;
+    }
+    .ticket-item .ti-text { color: var(--text); flex: 1; }
+    .ticket-item .ti-tags { display: flex; gap: .3rem; flex-wrap: wrap; }
+    .skill-chip {
+      font-size: .68rem;
+      padding: .15rem .45rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Dashboard */
+    .dashboard { grid-column: 1 / -1; }
+
+    .summary-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: .6rem;
+      padding: 1rem;
+      text-align: center;
+    }
+    .stat-card .stat-value { font-size: 2rem; font-weight: 800; }
+    .stat-card .stat-label { font-size: .75rem; color: var(--muted); margin-top: .25rem; }
+
+    /* Skills grid */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1rem;
+    }
+
+    .skill-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: .65rem;
+      padding: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .skill-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 4px;
+      height: 100%;
+      border-radius: 4px 0 0 4px;
+    }
+    .skill-card.met::before { background: var(--green); }
+    .skill-card.partial::before { background: var(--amber); }
+    .skill-card.missing::before { background: var(--red); }
+    .skill-card.na::before { background: var(--muted); }
+
+    .skill-name { font-weight: 700; font-size: .9rem; margin-bottom: .35rem; }
+    .skill-meta { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; margin-bottom: .5rem; }
+
+    .level-badge {
+      font-size: .72rem;
+      padding: .2rem .55rem;
+      border-radius: 9999px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    .level-awareness { background: #1e3a5f; color: #93c5fd; }
+    .level-working   { background: #1a3a2a; color: #6ee7b7; }
+    .level-practitioner { background: #3b1f5e; color: #c4b5fd; }
+    .level-expert    { background: #422006; color: #fcd34d; }
+
+    .level-label { font-size: .76rem; color: var(--muted); }
+    .level-label span { color: var(--text); font-weight: 600; }
+
+    .progress-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 9999px;
+      overflow: hidden;
+      margin: .5rem 0;
+    }
+    .progress-fill { height: 100%; border-radius: 9999px; transition: width .5s ease; }
+    .fill-green { background: var(--green); }
+    .fill-amber { background: var(--amber); }
+    .fill-red   { background: var(--red); }
+
+    .evidence-count { font-size: .78rem; color: var(--muted); }
+    .evidence-count span { color: var(--text); font-weight: 600; }
+
+    /* Evidence tickets list */
+    .evidence-list {
+      margin-top: .6rem;
+      display: flex;
+      flex-direction: column;
+      gap: .3rem;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+    .ev-item {
+      font-size: .75rem;
+      color: var(--muted);
+      padding: .25rem .5rem;
+      background: var(--surface);
+      border-radius: .3rem;
+      border-left: 2px solid var(--border);
+    }
+    .ev-item .ev-id { color: var(--accent-light); font-weight: 600; margin-right: .4rem; font-family: monospace; }
+
+    /* Status tag */
+    .status-tag {
+      font-size: .72rem;
+      padding: .15rem .5rem;
+      border-radius: 9999px;
+      font-weight: 700;
+    }
+    .tag-met     { background: #14532d; color: #86efac; }
+    .tag-partial { background: #451a03; color: #fcd34d; }
+    .tag-missing { background: #450a0a; color: #fca5a5; }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: var(--muted);
+    }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
+    .empty-state p { font-size: .9rem; }
+
+    /* Export */
+    .export-row { display: flex; gap: .75rem; margin-top: 1rem; justify-content: flex-end; }
+
+    /* Tooltip / keyword list */
+    details { margin-top: .5rem; }
+    summary { font-size: .76rem; color: var(--accent-light); cursor: pointer; user-select: none; }
+    .kw-list { font-size: .73rem; color: var(--muted); margin-top: .35rem; line-height: 1.8; padding: .4rem .6rem; background: var(--surface); border-radius: .35rem; border: 1px solid var(--border); }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--surface2); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    .section-divider {
+      grid-column: 1 / -1;
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: .5rem 0;
+    }
+
+    .grade-note {
+      font-size: .78rem;
+      color: var(--muted);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: .4rem;
+      padding: .5rem .85rem;
+      margin-bottom: 1rem;
+    }
+    .grade-note strong { color: var(--accent-light); }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>DDaT Skills Tracker</h1>
+  <span class="badge">Grade 4 · Senior Developer</span>
+  <span class="sub">GOV.UK DDaT Capability Framework</span>
+</header>
+
+<div class="layout">
+
+  <!-- Input panel -->
+  <div class="panel">
+    <h2>Paste Your Tickets</h2>
+    <textarea id="ticketInput" placeholder="Paste ticket descriptions — one per line, or as JSON.
+
+Examples:
+PROJ-101: Implemented JWT authentication and added OWASP-aligned input validation to the user registration endpoint
+PROJ-102: Designed the database schema for the new reporting module and documented architectural decisions
+PROJ-103: Led the integration with third-party payment API, defined contract tests and co-ordinated with external team
+PROJ-104: Triaged and resolved a production incident causing 5xx errors, updated runbook and monitoring alerts
+PROJ-105: Ran a prototyping spike to evaluate three approaches for offline sync, presented findings to the team
+PROJ-106: Reviewed two PRs for security issues, introduced ESLint rules to enforce coding standards across the team
+
+Or as JSON:
+[{&quot;id&quot;:&quot;PROJ-101&quot;,&quot;title&quot;:&quot;Add auth middleware&quot;,&quot;description&quot;:&quot;Implemented JWT...&quot;}]"></textarea>
+
+    <p class="format-hint">
+      Accepted formats: plain text (one per line), or JSON array with <code>id</code>, <code>title</code>, and/or <code>description</code> fields.
+    </p>
+
+    <div class="controls">
+      <button class="btn-primary" onclick="analyse()">Analyse Tickets</button>
+      <button class="btn-ghost" onclick="loadExamples()">Load Examples</button>
+      <button class="btn-ghost" onclick="clearAll()">Clear</button>
+    </div>
+  </div>
+
+  <!-- Parsed tickets preview -->
+  <div class="panel">
+    <h2>Parsed Tickets <span id="ticketCount" style="color:var(--accent-light);font-size:.85rem;font-weight:400;text-transform:none;letter-spacing:0;"></span></h2>
+    <div id="ticketPreview">
+      <div class="empty-state">
+        <div class="icon">📋</div>
+        <p>Paste tickets on the left and click <strong>Analyse</strong></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div class="panel dashboard" id="dashboard" style="display:none;">
+    <h2>Skills Coverage — Grade 4 Requirements</h2>
+
+    <div class="grade-note">
+      Showing required skill levels for <strong>Senior Developer (Grade 4)</strong>. Levels are Awareness → Working → Practitioner → Expert.
+      Evidence is inferred from ticket language — review matches and adjust your narrative accordingly.
+    </div>
+
+    <div class="summary-row" id="summaryRow"></div>
+    <div class="skills-grid" id="skillsGrid"></div>
+
+    <div class="export-row">
+      <button class="btn-ghost" onclick="exportCSV()">Export CSV</button>
+      <button class="btn-ghost" onclick="exportMarkdown()">Export Markdown</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─── Framework definition ────────────────────────────────────────────────────
+
+const LEVELS = ['awareness', 'working', 'practitioner', 'expert'];
+const LEVEL_SCORE = { awareness: 1, working: 2, practitioner: 3, expert: 4 };
+
+const SKILLS = [
+  {
+    id: 'programming',
+    name: 'Programming and build',
+    requiredLevel: 'practitioner',
+    description: 'Collaborate to review specs; design, code, test and document medium-to-high complexity programs using agreed standards and tools.',
+    keywords: {
+      awareness:    ['shadowed', 'observed', 'learning to code', 'learning to build'],
+      working:      ['coded', 'implemented', 'fixed bug', 'wrote tests', 'unit test', 'script', 'function', 'class', 'module', 'commit', 'pull request', 'PR', 'merge', 'deploy', 'release', 'feature', 'delivered story', 'hot fix', 'hotfix', 'patch'],
+      practitioner: ['reviewed spec', 'reviewed specifications', 'review specification', 'code review', 'designed and coded', 'medium complexity', 'high complexity', 'complex', 'led implementation', 'led development', 'technical solution', 'architected', 'refactored codebase', 'set coding standards', 'pair programmed', 'led coding'],
+      expert:       ['technical responsibility', 'set standards for the team', 'advised on', 'technical advice', 'programming standards', 'team-based standards'],
+    },
+  },
+  {
+    id: 'systems-design',
+    name: 'Systems design',
+    requiredLevel: 'practitioner',
+    description: 'Design systems with medium risk/complexity; select standards and methods; review others\' designs for technology choice and resource efficiency.',
+    keywords: {
+      awareness:    ['aware of architecture', 'learning about design', 'assisted with design'],
+      working:      ['designed', 'system design', 'database schema', 'data model', 'entity relationship', 'ERD', 'architecture diagram', 'API design', 'service design', 'component design', 'logical design', 'physical design', 'documented design', 'design document', 'design decision'],
+      practitioner: ['led system design', 'led the design', 'reviewed design', 'reviewed architecture', 'selected technology', 'chose technology', 'technology choice', 'medium risk', 'medium complexity', 'design pattern', 'design standards', 'scalable design', 'reviewed others'],
+      expert:       ['high risk', 'high complexity', 'enterprise architecture', 'industry architecture', 'procurement strategy', 'technical strategy'],
+    },
+  },
+  {
+    id: 'systems-integration',
+    name: 'Systems integration',
+    requiredLevel: 'practitioner',
+    description: 'Define the integration build; co-ordinate build activities across systems; support integration testing.',
+    keywords: {
+      awareness:    ['aware of integration', 'learning about APIs', 'shadowed integration'],
+      working:      ['integrated', 'integration', 'API', 'REST', 'GraphQL', 'webhook', 'third-party', 'external service', 'message queue', 'Kafka', 'RabbitMQ', 'event bus', 'connected systems', 'interface', 'endpoint', 'microservice', 'service mesh'],
+      practitioner: ['defined integration', 'co-ordinated integration', 'coordinated integration', 'integration testing', 'contract test', 'contract tests', 'defined the build', 'led integration', 'build activities', 'integration strategy', 'cross-system', 'cross system'],
+      expert:       ['integration architecture', 'enterprise integration', 'integration patterns across'],
+    },
+  },
+  {
+    id: 'info-security',
+    name: 'Information security',
+    requiredLevel: 'practitioner',
+    description: 'Design solutions and services with security controls specifically engineered to mitigate threats.',
+    keywords: {
+      awareness:    ['aware of security', 'security training', 'security awareness'],
+      working:      ['security', 'authentication', 'authorisation', 'authorization', 'OWASP', 'vulnerability', 'CVE', 'SSL', 'TLS', 'HTTPS', 'encryption', 'XSS', 'SQL injection', 'CSRF', 'input validation', 'sanitisation', 'sanitization', 'secret management', 'access control', 'RBAC', 'JWT', 'OAuth', 'penetration test', 'pen test', 'security scan', 'MFA', '2FA'],
+      practitioner: ['designed with security', 'security controls', 'engineered to mitigate', 'threat model', 'security architecture', 'security by design', 'mitigate threats', 'security review', 'reviewed for security', 'security-first'],
+      expert:       ['security strategy', 'quality assure security', 'lead security practice', 'security governance'],
+    },
+  },
+  {
+    id: 'modern-standards',
+    name: 'Modern development standards',
+    requiredLevel: 'practitioner',
+    description: 'Apply modern development standards and support others in applying them.',
+    keywords: {
+      awareness:    ['aware of standards', 'learning standards', 'read about agile'],
+      working:      ['CI/CD', 'pipeline', 'linting', 'static analysis', 'code quality', 'agile', 'scrum', 'sprint', 'git', 'branching', 'version control', 'trunk-based', 'test-driven', 'TDD', 'BDD', 'pair programming', 'continuous integration', 'continuous deployment', 'automated test', 'code coverage', 'SOLID', 'clean code', 'twelve-factor'],
+      practitioner: ['applied standards', 'supported others', 'helped the team apply', 'mentored on standards', 'introduced standards', 'enforced standards', 'defined coding standards', 'guided the team', 'promoted best practice', 'established practices'],
+      expert:       ['led adoption of modern standards', 'set strategy for', 'standards across programmes', 'standards across teams'],
+    },
+  },
+  {
+    id: 'prototyping',
+    name: 'Prototyping',
+    requiredLevel: 'practitioner',
+    description: 'Approach prototyping as a team activity; establish design patterns and iterate; choose appropriate methods.',
+    keywords: {
+      awareness:    ['aware of prototyping', 'learned about prototyping'],
+      working:      ['prototype', 'spike', 'proof of concept', 'PoC', 'MVP', 'experiment', 'discovery', 'wireframe', 'mockup', 'mock-up', 'rapid prototype', 'throwaway', 'tracer bullet'],
+      practitioner: ['ran a prototype', 'team prototype', 'solicited prototypes', 'design pattern', 'iterated on prototype', 'chose prototyping method', 'presented prototype', 'led prototyping', 'established pattern'],
+      expert:       ['prototyping strategy', 'strategic service design', 'coach others on prototyping'],
+    },
+  },
+  {
+    id: 'user-focus',
+    name: 'User focus',
+    requiredLevel: 'practitioner',
+    description: 'Collaborate with user researchers; champion user research; prioritise and define approaches to user stories.',
+    keywords: {
+      awareness:    ['aware of user needs', 'read user research', 'attended user research'],
+      working:      ['user story', 'user stories', 'user need', 'user needs', 'user research', 'accessibility', 'a11y', 'usability', 'UX', 'persona', 'user journey', 'user feedback', 'A/B test', 'analytics', 'acceptance criteria'],
+      practitioner: ['collaborated with user researcher', 'championed user research', 'represented users', 'defined user approach', 'prioritised user stories', 'guided others on user stories', 'advocated for users', 'recommended user research methods'],
+      expert:       ['user research strategy', 'set user research policy'],
+    },
+  },
+  {
+    id: 'service-support',
+    name: 'Service support',
+    requiredLevel: 'practitioner',
+    description: 'Identify, locate and fix service faults.',
+    keywords: {
+      awareness:    ['aware of support', 'observed incident', 'shadowed on-call'],
+      working:      ['support', 'maintenance', 'maintenance task', 'service fault', 'fixed fault', 'bug fix', 'on-call', 'oncall'],
+      practitioner: ['identified fault', 'located fault', 'resolved incident', 'production incident', 'incident response', 'outage', 'postmortem', 'post-mortem', 'root cause', 'rollback', 'hotfix', 'SLA', 'monitoring alert', 'runbook', 'triaged', 'diagnosed production', 'investigated production'],
+      expert:       ['incident management strategy', 'led service support team'],
+    },
+  },
+  {
+    id: 'availability',
+    name: 'Availability and capacity management',
+    requiredLevel: 'working',
+    description: 'Manage service components to ensure they meet business needs and KPIs.',
+    keywords: {
+      awareness:    ['aware of capacity', 'learned about SLAs', 'monitoring awareness'],
+      working:      ['capacity', 'scalability', 'scaling', 'autoscaling', 'load', 'performance', 'SLO', 'SLA', 'uptime', 'availability', 'infrastructure', 'provisioning', 'resource management', 'KPI', 'load test', 'stress test', 'throughput', 'latency', 'response time', 'monitoring', 'alerting', 'dashboard'],
+      practitioner: ['ensured availability', 'managed capacity', 'implemented capacity changes', 'remedial action', 'capacity planning', 'set availability standards'],
+      expert:       ['availability strategy', 'capacity strategy across'],
+    },
+  },
+  {
+    id: 'dev-process',
+    name: 'Development process optimisation',
+    requiredLevel: 'working',
+    description: 'Identify process optimisation opportunities under guidance; contribute to implementing solutions.',
+    keywords: {
+      awareness:    ['aware of process', 'identified inefficiency', 'noticed bottleneck'],
+      working:      ['process improvement', 'optimise process', 'optimize process', 'retrospective', 'retro', 'workflow', 'bottleneck', 'efficiency', 'automation', 'tooling', 'developer experience', 'DX', 'improved process', 'streamlined', 'reduced friction', 'build time', 'deployment time', 'cycle time', 'lead time'],
+      practitioner: ['analysed processes', 'led process improvement', 'implemented optimisation', 'implemented optimization', 'defined process', 'set process standards', 'process strategy'],
+      expert:       ['set strategy for process', 'resource allocation for programmes', 'initiated programmes'],
+    },
+  },
+];
+
+// ─── Skill colours ────────────────────────────────────────────────────────────
+const SKILL_COLORS = [
+  '#6366f1','#22c55e','#3b82f6','#f59e0b','#a855f7',
+  '#ec4899','#14b8a6','#f97316','#06b6d4','#84cc16',
+];
+
+// ─── Parse tickets ─────────────────────────────────────────────────────────────
+function parseTickets(raw) {
+  raw = raw.trim();
+  if (!raw) return [];
+
+  // Try JSON
+  if (raw.startsWith('[')) {
+    try {
+      const arr = JSON.parse(raw);
+      return arr.map((t, i) => ({
+        id: t.id || t.key || t.number || `#${i+1}`,
+        text: [t.title, t.description, t.summary, t.body].filter(Boolean).join(' '),
+      }));
+    } catch {}
+  }
+
+  // Plain text — one per line
+  return raw.split('\n')
+    .map(line => line.trim())
+    .filter(Boolean)
+    .map((line, i) => {
+      // Try to extract an ID like PROJ-123: or #123 or [PROJ-123]
+      const idMatch = line.match(/^(\[?[A-Z][\w-]*-\d+\]?|#\d+)\s*[:\-–]?\s*/i);
+      if (idMatch) {
+        return { id: idMatch[1].replace(/[\[\]]/g, ''), text: line.slice(idMatch[0].length) };
+      }
+      return { id: `#${i+1}`, text: line };
+    });
+}
+
+// ─── Score a ticket against a skill ──────────────────────────────────────────
+function scoreTicket(text, skill) {
+  const lower = text.toLowerCase();
+  let best = 0; // 0 = no match
+  const matched = [];
+
+  for (const [level, keywords] of Object.entries(skill.keywords)) {
+    for (const kw of keywords) {
+      if (lower.includes(kw.toLowerCase())) {
+        const score = LEVEL_SCORE[level];
+        matched.push({ kw, level, score });
+        if (score > best) best = score;
+      }
+    }
+  }
+  return { score: best, matched };
+}
+
+// ─── Main analysis ─────────────────────────────────────────────────────────────
+let state = { tickets: [], results: [] };
+
+function analyse() {
+  const raw = document.getElementById('ticketInput').value;
+  const tickets = parseTickets(raw);
+  if (!tickets.length) { alert('No tickets found. Paste some ticket descriptions and try again.'); return; }
+
+  state.tickets = tickets;
+
+  // For each skill, aggregate evidence from all tickets
+  state.results = SKILLS.map(skill => {
+    const evidence = [];
+    let bestScore = 0;
+
+    for (const ticket of tickets) {
+      const { score, matched } = scoreTicket(ticket.text, skill);
+      if (score > 0) {
+        evidence.push({ ticket, score, matched });
+        if (score > bestScore) bestScore = score;
+      }
+    }
+
+    const achieved = LEVELS[bestScore - 1] || null;
+    const required = skill.requiredLevel;
+    const requiredScore = LEVEL_SCORE[required];
+
+    let status;
+    if (!achieved) status = 'missing';
+    else if (bestScore >= requiredScore) status = 'met';
+    else status = 'partial';
+
+    return { skill, evidence, achieved, required, requiredScore, bestScore, status };
+  });
+
+  renderTicketPreview(tickets);
+  renderDashboard();
+}
+
+// ─── Render ticket preview ────────────────────────────────────────────────────
+function renderTicketPreview(tickets) {
+  document.getElementById('ticketCount').textContent = `(${tickets.length})`;
+  const container = document.getElementById('ticketPreview');
+
+  if (!tickets.length) {
+    container.innerHTML = '<div class="empty-state"><div class="icon">📋</div><p>No tickets parsed.</p></div>';
+    return;
+  }
+
+  // Pre-tag each ticket
+  const tagged = tickets.map(ticket => {
+    const tags = [];
+    SKILLS.forEach((skill, si) => {
+      const { score } = scoreTicket(ticket.text, skill);
+      if (score > 0) tags.push({ skill, score, color: SKILL_COLORS[si] });
+    });
+    return { ticket, tags };
+  });
+
+  container.innerHTML = `<div class="ticket-list">${
+    tagged.map(({ ticket, tags }) => `
+      <div class="ticket-item">
+        <span class="ti-id">${esc(ticket.id)}</span>
+        <span class="ti-text">${esc(ticket.text.slice(0, 80))}${ticket.text.length > 80 ? '…' : ''}</span>
+        <span class="ti-tags">${
+          tags.map(t => `<span class="skill-chip" style="background:${t.color}22;color:${t.color};border:1px solid ${t.color}55;">${esc(t.skill.name.split(' ')[0])}</span>`).join('')
+        }</span>
+      </div>
+    `).join('')
+  }</div>`;
+}
+
+// ─── Render dashboard ─────────────────────────────────────────────────────────
+function renderDashboard() {
+  const dash = document.getElementById('dashboard');
+  dash.style.display = '';
+
+  const met     = state.results.filter(r => r.status === 'met').length;
+  const partial = state.results.filter(r => r.status === 'partial').length;
+  const missing = state.results.filter(r => r.status === 'missing').length;
+  const total   = SKILLS.length;
+
+  document.getElementById('summaryRow').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--green)">${met}</div>
+      <div class="stat-label">Skills met</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--amber)">${partial}</div>
+      <div class="stat-label">Partial evidence</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--red)">${missing}</div>
+      <div class="stat-label">No evidence</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--accent-light)">${Math.round((met / total) * 100)}%</div>
+      <div class="stat-label">Grade 4 coverage</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--text)">${state.tickets.length}</div>
+      <div class="stat-label">Tickets analysed</div>
+    </div>
+  `;
+
+  document.getElementById('skillsGrid').innerHTML = state.results.map((result, si) => {
+    const { skill, evidence, achieved, required, bestScore, requiredScore, status } = result;
+    const color = SKILL_COLORS[si];
+    const pct = bestScore ? Math.min(100, Math.round((bestScore / requiredScore) * 100)) : 0;
+    const fillClass = status === 'met' ? 'fill-green' : status === 'partial' ? 'fill-amber' : 'fill-red';
+
+    return `
+    <div class="skill-card ${status}">
+      <div class="skill-name">${esc(skill.name)}</div>
+      <div class="skill-meta">
+        <span class="level-badge level-${required}">Required: ${required}</span>
+        ${achieved ? `<span class="level-badge level-${achieved}">Evidenced: ${achieved}</span>` : '<span style="font-size:.72rem;color:var(--muted)">No evidence found</span>'}
+        <span class="status-tag tag-${status}">${status === 'met' ? '✓ Met' : status === 'partial' ? '⚡ Partial' : '✗ Gap'}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill ${fillClass}" style="width:${pct}%"></div></div>
+      <div class="evidence-count">
+        <span>${evidence.length}</span> ticket${evidence.length !== 1 ? 's' : ''} with relevant evidence
+      </div>
+      ${evidence.length ? `
+        <div class="evidence-list">
+          ${evidence.slice(0, 8).map(e => `
+            <div class="ev-item">
+              <span class="ev-id">${esc(e.ticket.id)}</span>${esc(e.ticket.text.slice(0, 90))}${e.ticket.text.length > 90 ? '…' : ''}
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+      <details style="margin-top:.6rem;">
+        <summary>What keywords triggered this?</summary>
+        <div class="kw-list">${
+          evidence.flatMap(e => e.matched.map(m => `<strong style="color:var(--accent-light)">${esc(m.kw)}</strong> → ${m.level}`)).join(' &nbsp;·&nbsp; ') || 'none'
+        }</div>
+      </details>
+    </div>`;
+  }).join('');
+
+  dash.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ─── Export ───────────────────────────────────────────────────────────────────
+function exportCSV() {
+  const rows = [['Skill', 'Required Level', 'Evidenced Level', 'Status', 'Evidence Tickets']];
+  for (const r of state.results) {
+    rows.push([
+      r.skill.name,
+      r.required,
+      r.achieved || 'none',
+      r.status,
+      r.evidence.map(e => e.ticket.id).join('; '),
+    ]);
+  }
+  const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+  download('ddat-skills-coverage.csv', csv, 'text/csv');
+}
+
+function exportMarkdown() {
+  const lines = [
+    '# DDaT Skills Coverage — Grade 4 Senior Developer',
+    '',
+    `_Generated: ${new Date().toLocaleDateString('en-GB', { dateStyle: 'long' })}_`,
+    `_Tickets analysed: ${state.tickets.length}_`,
+    '',
+    '| Skill | Required | Evidenced | Status | Evidence |',
+    '|---|---|---|---|---|',
+  ];
+  for (const r of state.results) {
+    const icon = r.status === 'met' ? '✅' : r.status === 'partial' ? '⚡' : '❌';
+    lines.push(`| ${r.skill.name} | ${r.required} | ${r.achieved || '—'} | ${icon} ${r.status} | ${r.evidence.map(e => e.ticket.id).join(', ')} |`);
+  }
+  download('ddat-skills-coverage.md', lines.join('\n'), 'text/markdown');
+}
+
+function download(filename, content, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type }));
+  a.download = filename;
+  a.click();
+}
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+function esc(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function clearAll() {
+  document.getElementById('ticketInput').value = '';
+  document.getElementById('ticketPreview').innerHTML = '<div class="empty-state"><div class="icon">📋</div><p>Paste tickets on the left and click <strong>Analyse</strong></p></div>';
+  document.getElementById('ticketCount').textContent = '';
+  document.getElementById('dashboard').style.display = 'none';
+  state = { tickets: [], results: [] };
+}
+
+function loadExamples() {
+  document.getElementById('ticketInput').value = `PROJ-101: Implemented JWT authentication and added OWASP-aligned input validation to the user registration endpoint
+PROJ-102: Designed the database schema for the new reporting module, documented architectural decisions and reviewed the team's ERD
+PROJ-103: Led the integration with a third-party payment API, defined contract tests and co-ordinated build activities with the external team
+PROJ-104: Triaged and resolved a production incident causing 5xx errors, identified root cause, updated runbook and monitoring alerts
+PROJ-105: Ran a prototyping spike to evaluate three approaches for offline sync, established design patterns and presented findings to the team
+PROJ-106: Code reviewed two PRs for security issues, introduced ESLint rules and mentored junior developers on modern development standards
+PROJ-107: Delivered a new search feature — designed the component, wrote tests using TDD, documented the implementation
+PROJ-108: Retrospective action: streamlined our CI/CD pipeline to cut deploy time by 40%, reducing bottlenecks in the release process
+PROJ-109: Collaborated with user researcher to prioritise user stories, represented users in sprint planning, updated acceptance criteria
+PROJ-110: Implemented autoscaling on the compute cluster, set up SLO dashboards and improved uptime from 99.1% to 99.9%`;
+  analyse();
+}
+</script>
+
+</body>
+</html>
